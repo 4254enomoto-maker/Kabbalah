@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>数秘の樹</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#1a1426;--ink2:#241a38;--veil:#322348;
+  --gold:#b89ee0;--gold-dim:#8a72b0;--gold-bright:#d9c4f5;
+  --star:#ece6f5;--mist:#9b8fc0;--line:#3d3158;
+  --good:#9db8d4;--warn:#c79ad0;
+}
+html,body{background:var(--ink);color:var(--star);
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{max-width:480px;margin:0 auto;min-height:100vh;position:relative;overflow-x:hidden}
+/* 星空背景 */
+.sky{position:fixed;inset:0;max-width:480px;margin:0 auto;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 0%,#2e2150 0%,var(--ink) 60%)}
+.sky{background:radial-gradient(ellipse at 50% -10%,#3a2a5c 0%,var(--ink) 55%)}
+.star{position:absolute;background:var(--star);border-radius:50%;opacity:.5;
+  animation:tw 4s infinite ease-in-out}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:.8}}
+.wrap{position:relative;z-index:1;padding:0 0 40px}
+/* ヘッダー */
+header{text-align:center;padding:38px 24px 24px}
+.crest{width:62px;height:62px;margin:0 auto 16px;position:relative}
+.crest svg{width:100%;height:100%;filter:drop-shadow(0 0 12px rgba(184,158,224,.45))}
+h1{font-size:25px;font-weight:600;letter-spacing:.32em;color:var(--gold-bright);
+  text-indent:.32em;margin-bottom:8px}
+.sub{font-size:11px;letter-spacing:.42em;color:var(--mist);text-indent:.42em;
+  font-family:"Hiragino Sans",sans-serif;font-weight:300}
+/* タブ */
+.tabs{display:flex;margin:8px 22px 26px;border:1px solid var(--line);border-radius:2px;
+  overflow:hidden;background:rgba(18,26,53,.5)}
+.tab{flex:1;padding:13px 4px;text-align:center;font-size:12px;letter-spacing:.06em;
+  color:var(--mist);cursor:pointer;transition:.3s;position:relative;
+  font-weight:500;white-space:nowrap}
+.tab.on{color:var(--ink);background:linear-gradient(180deg,var(--gold-bright),var(--gold))}
+.tab:active{opacity:.8}
+/* カード */
+.panel{padding:0 22px;display:none;animation:fade .5s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(160deg,rgba(28,38,71,.85),rgba(18,26,53,.85));
+  border:1px solid var(--line);border-radius:4px;padding:22px;margin-bottom:18px;
+  backdrop-filter:blur(4px)}
+.lbl{font-size:11px;letter-spacing:.28em;text-indent:.28em;color:var(--gold);
+  margin-bottom:12px;font-family:"Hiragino Sans",sans-serif;font-weight:500}
+/* 入力 */
+.field{margin-bottom:18px}
+.field:last-child{margin-bottom:0}
+input[type=date],select,input[type=text],textarea{width:100%;padding:15px 14px;
+  background:var(--ink);border:1px solid var(--line);border-radius:3px;color:var(--star);
+  font-size:16px;font-family:inherit;transition:.3s;-webkit-appearance:none;appearance:none}
+textarea{min-height:120px;resize:vertical;line-height:1.6;
+  font-family:"Hiragino Sans",sans-serif;font-size:13px;white-space:pre}
+input[type=date]{font-family:"Hiragino Sans",sans-serif}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27><path d=%27M2 4l4 4 4-4%27 fill=%27none%27 stroke=%27%23b89ee0%27 stroke-width=%271.4%27/></svg>");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;
+  font-family:"Hiragino Sans",sans-serif;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);
+  box-shadow:0 0 0 1px var(--gold-dim)}
+.flbl{font-size:12px;color:var(--mist);margin-bottom:8px;letter-spacing:.1em;
+  font-family:"Hiragino Sans",sans-serif}
+.btn{width:100%;padding:16px;margin-top:4px;border:none;border-radius:3px;
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold));color:var(--ink);
+  font-size:15px;font-weight:700;letter-spacing:.2em;text-indent:.2em;cursor:pointer;
+  font-family:"Hiragino Sans",sans-serif;transition:.2s}
+.btn:active{transform:scale(.98);filter:brightness(1.05)}
+.btn.ghost{background:transparent;border:1px solid var(--gold-dim);color:var(--gold)}
+/* 結果 */
+.result{display:none}
+.result.on{display:block;animation:rise .6s ease}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.numrow{display:flex;gap:12px;margin-bottom:18px}
+.numbox{flex:1;text-align:center;padding:16px 8px;border:1px solid var(--line);
+  border-radius:4px;background:rgba(10,14,31,.6)}
+.numbox .v{font-size:30px;color:var(--gold-bright);line-height:1;margin-bottom:6px;
+  font-weight:600}
+.numbox .k{font-size:10px;color:var(--mist);letter-spacing:.16em;
+  font-family:"Hiragino Sans",sans-serif}
+.type-name{font-size:21px;color:var(--gold-bright);text-align:center;margin:6px 0 4px;
+  letter-spacing:.08em;font-weight:600}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);
+  margin:18px 0}
+.sect{margin-bottom:16px}
+.sect .h{font-size:11px;letter-spacing:.24em;text-indent:.24em;color:var(--gold);
+  margin-bottom:7px;font-family:"Hiragino Sans",sans-serif;font-weight:500}
+.sect .t{font-size:14.5px;line-height:1.85;color:var(--star);font-weight:400}
+/* スコア環 */
+.score-ring{width:130px;height:130px;margin:4px auto 16px;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.score-num{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.score-num .n{font-size:34px;color:var(--gold-bright);line-height:1;font-weight:600}
+.score-num .p{font-size:12px;color:var(--mist);margin-top:3px;
+  font-family:"Hiragino Sans",sans-serif}
+.pair{display:flex;gap:10px;margin-bottom:16px}
+.pcol{flex:1;text-align:center;padding:12px 6px;border:1px solid var(--line);
+  border-radius:4px;background:rgba(10,14,31,.5)}
+.pcol .who{font-size:10px;color:var(--mist);letter-spacing:.12em;margin-bottom:5px;
+  font-family:"Hiragino Sans",sans-serif}
+.pcol .nm{font-size:14px;color:var(--gold-bright);margin-bottom:3px}
+.pcol .ty{font-size:10.5px;color:var(--mist);font-family:"Hiragino Sans",sans-serif}
+.cmt-block{margin-bottom:14px;padding:14px 16px;border-left:2px solid var(--gold-dim);
+  background:rgba(28,38,71,.4)}
+.cmt-block .ch{font-size:11px;color:var(--gold);letter-spacing:.2em;text-indent:.2em;
+  margin-bottom:7px;font-family:"Hiragino Sans",sans-serif;font-weight:500}
+.cmt-block .ct{font-size:13.5px;line-height:1.8;color:var(--star)}
+.adj-note{font-size:12.5px;line-height:1.7;color:var(--warn);padding:12px 14px;
+  border:1px dashed var(--gold-dim);border-radius:3px;margin-bottom:16px;
+  background:rgba(199,154,208,.07)}
+/* 社員管理 */
+.emp-item{display:flex;align-items:center;justify-content:space-between;
+  padding:13px 14px;border:1px solid var(--line);border-radius:3px;margin-bottom:8px;
+  background:rgba(18,26,53,.5)}
+.emp-item .ei{flex:1;min-width:0}
+.emp-item .en{font-size:14px;color:var(--star);margin-bottom:3px}
+.emp-item .ed{font-size:11px;color:var(--mist);font-family:"Hiragino Sans",sans-serif}
+.emp-del{padding:7px 12px;font-size:11px;color:var(--warn);border:1px solid var(--gold-dim);
+  border-radius:3px;background:transparent;cursor:pointer;flex-shrink:0;margin-left:10px;
+  font-family:"Hiragino Sans",sans-serif}
+.empty{text-align:center;padding:30px 16px;color:var(--mist);font-size:13px;
+  line-height:1.8;font-family:"Hiragino Sans",sans-serif}
+.hint{font-size:11px;color:var(--mist);line-height:1.7;margin-top:10px;
+  font-family:"Hiragino Sans",sans-serif}
+.foot{text-align:center;padding:24px;font-size:10.5px;line-height:1.9;color:#6e5e90;
+  font-family:"Hiragino Sans",sans-serif;letter-spacing:.04em}
+.warnbox{margin:0 22px 20px;padding:13px 15px;border:1px solid var(--line);border-radius:3px;
+  background:rgba(199,154,208,.06);font-size:11px;line-height:1.75;color:var(--mist);
+  font-family:"Hiragino Sans",sans-serif}
+.warnbox b{color:var(--warn);font-weight:600}
+/* ランキング */
+.rank-sum{text-align:center;margin-bottom:6px}
+.rank-sum .rb{font-size:18px;color:var(--gold-bright);letter-spacing:.06em;margin-bottom:4px;font-weight:600}
+.rank-sum .rmeta{font-size:11px;color:var(--mist);font-family:"Hiragino Sans",sans-serif;line-height:1.7}
+.rank-guide{font-size:10.5px;color:var(--mist);text-align:center;margin:10px 0 14px;
+  font-family:"Hiragino Sans",sans-serif;letter-spacing:.04em}
+.rank-item{border:1px solid var(--line);border-radius:4px;margin-bottom:8px;
+  background:rgba(18,26,53,.5);overflow:hidden}
+.rank-head{display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer}
+.rank-head .rk{width:26px;height:26px;flex-shrink:0;border-radius:50%;border:1px solid var(--gold-dim);
+  display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--gold);
+  font-family:"Hiragino Sans",sans-serif}
+.rank-item.top .rk{background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+  color:var(--ink);border:none;font-weight:700}
+.rank-head .ri{flex:1;min-width:0}
+.rank-head .rn{font-size:14px;color:var(--star);margin-bottom:3px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.rank-head .rd{font-size:11px;color:var(--mist);font-family:"Hiragino Sans",sans-serif}
+.rank-head .rscore{font-size:23px;font-weight:600;flex-shrink:0;
+  font-family:"Hiragino Sans",sans-serif;line-height:1}
+.rank-head .rscore small{font-size:10px;color:var(--mist);margin-left:1px;font-weight:400}
+.rank-head .cv{flex-shrink:0;color:var(--gold-dim);font-size:11px;transition:.3s;
+  font-family:"Hiragino Sans",sans-serif}
+.rank-item.open .cv{transform:rotate(180deg)}
+.rank-detail{display:none;padding:2px 14px 14px}
+.rank-item.open .rank-detail{display:block;animation:fade .3s ease}
+.rcmt{font-size:13px;line-height:1.8;color:var(--gold-bright);padding:8px 0 6px;text-align:center}
+/* 分布ダッシュボード */
+.stat-grid{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;min-width:0;text-align:center;padding:14px 8px;border:1px solid var(--line);
+  border-radius:4px;background:rgba(10,14,31,.55)}
+.stat .sv{font-size:26px;color:var(--gold-bright);font-weight:600;line-height:1}
+.stat .sv small{font-size:13px;color:var(--mist);font-weight:400}
+.stat .sk{font-size:10px;color:var(--mist);margin-top:7px;letter-spacing:.08em;
+  font-family:"Hiragino Sans",sans-serif}
+.stat-line{font-size:12.5px;color:var(--star);line-height:1.9;
+  font-family:"Hiragino Sans",sans-serif}
+.stat-line .lk{color:var(--mist);margin-right:8px}
+.stat-line .lv{color:var(--gold-bright)}
+.bar-row{margin-bottom:11px}
+.bar-row.tap{cursor:pointer}
+.bar-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px}
+.bar-name{font-size:13px;color:var(--star);min-width:0}
+.bar-name .lpn{font-size:10px;color:var(--mist);margin-left:6px;
+  font-family:"Hiragino Sans",sans-serif}
+.bar-val{font-size:12px;color:var(--gold);font-family:"Hiragino Sans",sans-serif;
+  flex-shrink:0;white-space:nowrap}
+.bar-track{height:8px;background:rgba(10,14,31,.6);border-radius:4px;overflow:hidden;
+  border:1px solid var(--line)}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright));
+  border-radius:4px}
+.bar-names{display:none;font-size:11.5px;color:var(--mist);line-height:1.8;
+  padding:7px 2px 0;font-family:"Hiragino Sans",sans-serif}
+.bar-row.open .bar-names{display:block}
+.absent{font-size:11.5px;color:var(--mist);line-height:1.7;margin-top:12px;
+  padding-top:12px;border-top:1px solid var(--line);font-family:"Hiragino Sans",sans-serif}
+.absent b{color:var(--warn);font-weight:600}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<div class="wrap">
+<header>
+  <div class="crest">
+    <svg viewBox="0 0 100 100">
+      <g fill="none" stroke="#b89ee0" stroke-width="1.3">
+        <circle cx="50" cy="16" r="6"/><circle cx="26" cy="34" r="6"/><circle cx="74" cy="34" r="6"/>
+        <circle cx="26" cy="58" r="6"/><circle cx="74" cy="58" r="6"/><circle cx="50" cy="46" r="6"/>
+        <circle cx="50" cy="76" r="6"/>
+        <path d="M50 22V40M50 52V70M30 38l16 6M70 38L54 44M30 54l16-6M70 54L54 48M32 34h36M32 58h36M28 40l20 30M72 40L52 70"/>
+      </g>
+    </svg>
+  </div>
+  <h1>数秘の樹</h1>
+  <div class="sub">KABBALAH NUMEROLOGY</div>
+</header>
+
+<div class="tabs">
+  <div class="tab on" data-t="solo" onclick="tab('solo')">個人</div>
+  <div class="tab" data-t="pair" onclick="tab('pair')">相性</div>
+  <div class="tab" data-t="rank" onclick="tab('rank')">ランク</div>
+  <div class="tab" data-t="dist" onclick="tab('dist')">分布</div>
+  <div class="tab" data-t="mng" onclick="tab('mng')">名簿</div>
+</div>
+
+<!-- 個人診断 -->
+<div class="panel on" id="p-solo">
+  <div class="card">
+    <div class="lbl">生年月日、または名簿から視る</div>
+    <div class="field">
+      <div class="flbl">生年月日</div>
+      <input type="text" inputmode="numeric" id="solo-date" placeholder="例：19850715（数字で入力）" oninput="fmtDateInput(this)" onchange="document.getElementById('solo-emp').value=''">
+    </div>
+    <div class="field">
+      <div class="flbl">または名簿から選ぶ</div>
+      <select id="solo-emp" onchange="if(this.value!=='')document.getElementById('solo-date').value=''"></select>
+    </div>
+    <button class="btn" onclick="readSolo()">視　る</button>
+  </div>
+  <div class="result" id="solo-res"></div>
+</div>
+
+<!-- 相性診断 -->
+<div class="panel" id="p-pair">
+  <div class="card">
+    <div class="lbl">二人の相性を視る</div>
+    <div class="field">
+      <div class="flbl">対象者（新人など）の生年月日</div>
+      <input type="text" inputmode="numeric" id="pair-date" placeholder="例：19850715（数字で入力）" oninput="fmtDateInput(this)" onchange="document.getElementById('pair-emp-a').value=''">
+    </div>
+    <div class="field">
+      <div class="flbl">または対象者を名簿から選ぶ</div>
+      <select id="pair-emp-a" onchange="if(this.value!=='')document.getElementById('pair-date').value=''"></select>
+    </div>
+    <div class="field">
+      <div class="flbl">相手（配属先など）の社員を選ぶ</div>
+      <select id="pair-emp"></select>
+    </div>
+    <button class="btn" onclick="readPair()">視　る</button>
+    <div class="hint" id="pair-hint"></div>
+  </div>
+  <div class="result" id="pair-res"></div>
+</div>
+
+<!-- 相性ランキング -->
+<div class="panel" id="p-rank">
+  <div class="card">
+    <div class="lbl">一人を軸に、相性順で視る</div>
+    <div class="field">
+      <div class="flbl">軸にする人の生年月日（新人など・任意）</div>
+      <input type="text" inputmode="numeric" id="rank-date" placeholder="例：19850715（数字で入力）" oninput="fmtDateInput(this)">
+    </div>
+    <div class="field">
+      <div class="flbl">または名簿から選ぶ</div>
+      <select id="rank-emp"></select>
+    </div>
+    <div class="field">
+      <div class="flbl">絞り込み（部署）</div>
+      <select id="rank-dept"></select>
+    </div>
+    <button class="btn" onclick="readRank()">ランキングを視る</button>
+    <div class="hint" id="rank-hint"></div>
+  </div>
+  <div class="result" id="rank-res"></div>
+</div>
+
+<!-- タイプ分布ダッシュボード -->
+<div class="panel" id="p-dist">
+  <div class="card">
+    <div class="lbl">タイプの分布を視る</div>
+    <div class="field">
+      <div class="flbl">範囲（部署）</div>
+      <select id="dist-dept" onchange="renderDist()"></select>
+    </div>
+  </div>
+  <div id="dist-res"></div>
+</div>
+
+<!-- 名簿管理 -->
+<div class="panel" id="p-mng">
+  <div class="card">
+    <div class="lbl">社員を登録する</div>
+    <div class="field">
+      <div class="flbl">氏名</div>
+      <input type="text" id="mng-name" placeholder="例：山田 太郎" autocomplete="off">
+    </div>
+    <div class="field">
+      <div class="flbl">部署（任意）</div>
+      <input type="text" id="mng-dept" placeholder="例：営業部" autocomplete="off">
+    </div>
+    <div class="field">
+      <div class="flbl">生年月日</div>
+      <input type="text" inputmode="numeric" id="mng-date" placeholder="例：19850715（数字で入力）" oninput="fmtDateInput(this)">
+    </div>
+    <button class="btn" onclick="addEmp()">名簿に加える</button>
+  </div>
+  <div class="card">
+    <div class="lbl">登録ずみの社員</div>
+    <div id="emp-list"></div>
+  </div>
+  <div class="card">
+    <div class="lbl">Excelの名簿を貼り付けて取り込む</div>
+    <textarea id="paste-box" placeholder="Excelやスプレッドシートでセルをコピーして、ここに貼り付け&#10;（氏名・所属・生年月日の見出し行を含めると確実です）"></textarea>
+    <div style="height:10px"></div>
+    <button class="btn" onclick="importPasted()">貼り付けた名簿を取り込む</button>
+    <div class="hint">PCのExcelで対象のセル範囲を選び、コピー → 上の欄に貼り付け。見出し（氏名・所属／部署・生年月日）を含めると列を自動で判別します。含めない場合は「氏名・部署・生年月日」の順とみなします。</div>
+  </div>
+  <div class="card">
+    <div class="lbl">名簿のバックアップ</div>
+    <button class="btn ghost" onclick="exportEmps()">名簿をファイルに書き出す</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" onclick="document.getElementById('imp-file').click()">ファイルから読み込む</button>
+    <input type="file" id="imp-file" accept=".json,application/json" style="display:none" onchange="importEmps(this)">
+    <div class="hint">書き出したファイル（jumoku-meibo.json）を保存・共有できます。別の端末で読み込むと名簿を引き継げます。PCのExcelから書き出したファイルも、ここで読み込めます。</div>
+  </div>
+</div>
+
+<div class="warnbox">
+<b>ご利用にあたって</b><br>
+これは生年月日にもとづく数秘術です。配属や人事の判断は、ご本人の希望・適性・面談を主とし、本ツールはあくまで対話のきっかけや一つの視点としてお使いください。
+</div>
+
+<div class="foot">
+  数秘の樹 ・ 社内利用<br>
+  データはこの端末内にのみ保存されます
+</div>
+</div>
+
+<script>
+const M={"diag":{"LP1-BD1":{"type":"独立開拓型リーダー","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"自らの判断で素早く動き、新しい分野を切り開く推進力がある","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP1-BD2":{"type":"共感型リーダー","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"力強いリーダーシップと相手の気持ちを汲む力を兼ね備えている","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP1-BD3":{"type":"発信型リーダー","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"アイデアを言葉にして周囲を動かす表現力とリーダーシップがある","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP1-BD4":{"type":"堅実実行型リーダー","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"明確な計画のもとに責任感を持って先頭に立てる頼れる存在","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP1-BD5":{"type":"変革推進型","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"変化を恐れず積極的に行動し新しい価値を生み出すエネルギーがある","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP1-BD6":{"type":"ケア型リーダー","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"周囲を思いやりながら力強く引っ張るバランスの良いリーダーシップがある","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP1-BD7":{"type":"戦略的開拓者","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"深い分析と果断な行動力で未知の領域を開拓する力がある","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP1-BD8":{"type":"パワーリーダー","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"目標達成への強い意志と実行力で大きな成果を生み出す","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP1-BD9":{"type":"ビジョン型リーダー","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"広い視野と強いリーダーシップで大きな目標に向かって進む","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP1-BD11":{"type":"直感型開拓者","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"鋭い直感と先導力で新たな道を切り開くインスピレーションがある","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP1-BD22":{"type":"グランドビジョン型","tendency":"ライフパス1のリーダーシップ型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"大きな構想を実行力で現実化する、稀有な力の持ち主","scene":"新しい取り組みの立ち上げや、決断とスピードが求められる場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP2-BD1":{"type":"サポーター型×1タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP2-BD2":{"type":"サポーター型×2タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP2-BD3":{"type":"サポーター型×3タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP2-BD4":{"type":"サポーター型×4タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP2-BD5":{"type":"サポーター型×5タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP2-BD6":{"type":"サポーター型×6タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP2-BD7":{"type":"サポーター型×7タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP2-BD8":{"type":"サポーター型×8タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP2-BD9":{"type":"サポーター型×9タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP2-BD11":{"type":"サポーター型×11タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP2-BD22":{"type":"サポーター型×22タイプ","tendency":"ライフパス2のサポーター型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"協調性・共感力・細やかな気配りで、チームをまとめ調和をもたらす力がある。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"チーム内の調整役や、人と人をつなぐサポートが必要な場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP3-BD1":{"type":"クリエイティブ型×1タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP3-BD2":{"type":"クリエイティブ型×2タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP3-BD3":{"type":"クリエイティブ型×3タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP3-BD4":{"type":"クリエイティブ型×4タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP3-BD5":{"type":"クリエイティブ型×5タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP3-BD6":{"type":"クリエイティブ型×6タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP3-BD7":{"type":"クリエイティブ型×7タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP3-BD8":{"type":"クリエイティブ型×8タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP3-BD9":{"type":"クリエイティブ型×9タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP3-BD11":{"type":"クリエイティブ型×11タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP3-BD22":{"type":"クリエイティブ型×22タイプ","tendency":"ライフパス3のクリエイティブ型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"表現力・発想の豊かさ・コミュニケーション力で、場を活気づける力がある。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"アイデア出しや発信、場を明るくするコミュニケーションの場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP4-BD1":{"type":"プランナー型×1タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP4-BD2":{"type":"プランナー型×2タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP4-BD3":{"type":"プランナー型×3タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP4-BD4":{"type":"プランナー型×4タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP4-BD5":{"type":"プランナー型×5タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP4-BD6":{"type":"プランナー型×6タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP4-BD7":{"type":"プランナー型×7タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP4-BD8":{"type":"プランナー型×8タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP4-BD9":{"type":"プランナー型×9タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP4-BD11":{"type":"プランナー型×11タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP4-BD22":{"type":"プランナー型×22タイプ","tendency":"ライフパス4のプランナー型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"堅実さ・計画性・責任感で、安定した基盤と着実な実行力をもたらす。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"計画立案や品質管理など、着実さと正確さが求められる場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP5-BD1":{"type":"チェンジメーカー型×1タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP5-BD2":{"type":"チェンジメーカー型×2タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP5-BD3":{"type":"チェンジメーカー型×3タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP5-BD4":{"type":"チェンジメーカー型×4タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP5-BD5":{"type":"チェンジメーカー型×5タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP5-BD6":{"type":"チェンジメーカー型×6タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP5-BD7":{"type":"チェンジメーカー型×7タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP5-BD8":{"type":"チェンジメーカー型×8タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP5-BD9":{"type":"チェンジメーカー型×9タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP5-BD11":{"type":"チェンジメーカー型×11タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP5-BD22":{"type":"チェンジメーカー型×22タイプ","tendency":"ライフパス5のチェンジメーカー型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"変化への適応力・好奇心・行動力で、新しい可能性を切り開いていく。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"変化への対応や新規開拓など、柔軟さと行動力が活きる場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP6-BD1":{"type":"ハーモニー型×1タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP6-BD2":{"type":"ハーモニー型×2タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP6-BD3":{"type":"ハーモニー型×3タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP6-BD4":{"type":"ハーモニー型×4タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP6-BD5":{"type":"ハーモニー型×5タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP6-BD6":{"type":"ハーモニー型×6タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP6-BD7":{"type":"ハーモニー型×7タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP6-BD8":{"type":"ハーモニー型×8タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP6-BD9":{"type":"ハーモニー型×9タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP6-BD11":{"type":"ハーモニー型×11タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP6-BD22":{"type":"ハーモニー型×22タイプ","tendency":"ライフパス6のハーモニー型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"思いやり・責任感・美的センスで、周囲に安心感と安定をもたらす。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"チームのケアや調整、信頼関係づくりが求められる場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP7-BD1":{"type":"リサーチャー型×1タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP7-BD2":{"type":"リサーチャー型×2タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP7-BD3":{"type":"リサーチャー型×3タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP7-BD4":{"type":"リサーチャー型×4タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP7-BD5":{"type":"リサーチャー型×5タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP7-BD6":{"type":"リサーチャー型×6タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP7-BD7":{"type":"リサーチャー型×7タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP7-BD8":{"type":"リサーチャー型×8タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP7-BD9":{"type":"リサーチャー型×9タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP7-BD11":{"type":"リサーチャー型×11タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP7-BD22":{"type":"リサーチャー型×22タイプ","tendency":"ライフパス7のリサーチャー型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"分析力・洞察力・独自の視点で、物事の本質を深く探究する力がある。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"調査・分析や、じっくり考えて本質を見極める場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP8-BD1":{"type":"エグゼクティブ型×1タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP8-BD2":{"type":"エグゼクティブ型×2タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP8-BD3":{"type":"エグゼクティブ型×3タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP8-BD4":{"type":"エグゼクティブ型×4タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP8-BD5":{"type":"エグゼクティブ型×5タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP8-BD6":{"type":"エグゼクティブ型×6タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP8-BD7":{"type":"エグゼクティブ型×7タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP8-BD8":{"type":"エグゼクティブ型×8タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP8-BD9":{"type":"エグゼクティブ型×9タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP8-BD11":{"type":"エグゼクティブ型×11タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP8-BD22":{"type":"エグゼクティブ型×22タイプ","tendency":"ライフパス8のエグゼクティブ型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"目標達成力・実行力・ビジョン構築力で、大きな成果を実現する力がある。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"目標達成やプロジェクト推進など、成果が問われる場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP9-BD1":{"type":"ヒューマニスト型×1タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP9-BD2":{"type":"ヒューマニスト型×2タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP9-BD3":{"type":"ヒューマニスト型×3タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP9-BD4":{"type":"ヒューマニスト型×4タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP9-BD5":{"type":"ヒューマニスト型×5タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP9-BD6":{"type":"ヒューマニスト型×6タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP9-BD7":{"type":"ヒューマニスト型×7タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP9-BD8":{"type":"ヒューマニスト型×8タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP9-BD9":{"type":"ヒューマニスト型×9タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP9-BD11":{"type":"ヒューマニスト型×11タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP9-BD22":{"type":"ヒューマニスト型×22タイプ","tendency":"ライフパス9のヒューマニスト型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"広い視野・奉仕の精神・包容力で、多様な人々をつなぎ社会に貢献する。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"全体を俯瞰した方向づけや、多様な人をまとめる場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP11-BD1":{"type":"インスピレーター型×1タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP11-BD2":{"type":"インスピレーター型×2タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP11-BD3":{"type":"インスピレーター型×3タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP11-BD4":{"type":"インスピレーター型×4タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP11-BD5":{"type":"インスピレーター型×5タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP11-BD6":{"type":"インスピレーター型×6タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP11-BD7":{"type":"インスピレーター型×7タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP11-BD8":{"type":"インスピレーター型×8タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP11-BD9":{"type":"インスピレーター型×9タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP11-BD11":{"type":"インスピレーター型×11タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP11-BD22":{"type":"インスピレーター型×22タイプ","tendency":"ライフパス11のインスピレーター型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"高い直感力・理想主義・感受性の豊かさで、周囲に気づきとインスピレーションをもたらす。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"新しい気づきや方向性の提示が求められる場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP22-BD1":{"type":"マスタービルダー型×1タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP22-BD2":{"type":"マスタービルダー型×2タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP22-BD3":{"type":"マスタービルダー型×3タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP22-BD4":{"type":"マスタービルダー型×4タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP22-BD5":{"type":"マスタービルダー型×5タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP22-BD6":{"type":"マスタービルダー型×6タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP22-BD7":{"type":"マスタービルダー型×7タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP22-BD8":{"type":"マスタービルダー型×8タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP22-BD9":{"type":"マスタービルダー型×9タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP22-BD11":{"type":"マスタービルダー型×11タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP22-BD22":{"type":"マスタービルダー型×22タイプ","tendency":"ライフパス22のマスタービルダー型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"大きなビジョンと実現力を兼ね備え、社会に永続的な影響を与える構築力がある。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"大きな構想を実現に移す、スケールの大きい場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"},"LP33-BD1":{"type":"マスターティーチャー型×1タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、主体的に動く力・先導力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。主体的に動く力・先導力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。周囲の意見も取り入れると、推進力がさらに活きます。"},"LP33-BD2":{"type":"マスターティーチャー型×2タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、調和を大切にする力・協調力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。調和を大切にする力・協調力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。自分の考えも適度に主張すると、存在感が増します。"},"LP33-BD3":{"type":"マスターティーチャー型×3タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、表現・発信・コミュニケーション力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。表現・発信・コミュニケーション力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。発信と並行して実行の詰めを意識すると、成果が形になります。"},"LP33-BD4":{"type":"マスターティーチャー型×4タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、堅実に積み上げる力・構築力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。堅実に積み上げる力・構築力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。時に柔軟さを取り入れると、対応の幅が広がります。"},"LP33-BD5":{"type":"マスターティーチャー型×5タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、柔軟な適応力・変化対応力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。柔軟な適応力・変化対応力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。一つのことを継続すると、成果が定着します。"},"LP33-BD6":{"type":"マスターティーチャー型×6タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、思いやり・場を整える力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。思いやり・場を整える力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。自分自身のケアも忘れないと、長く力を発揮できます。"},"LP33-BD7":{"type":"マスターティーチャー型×7タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、深く考える力・分析・洞察力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。深く考える力・分析・洞察力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。考えを言葉にして共有すると、周囲の理解が深まります。"},"LP33-BD8":{"type":"マスターティーチャー型×8タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、目標達成力・行動推進力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。目標達成力・行動推進力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。周囲のペースへの配慮が、チーム力を高めます。"},"LP33-BD9":{"type":"マスターティーチャー型×9タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、大局観・多様性への受容力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。大局観・多様性への受容力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。細部の積み上げも意識すると、構想が現実になります。"},"LP33-BD11":{"type":"マスターティーチャー型×11タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、直感力・感受性の豊かさという誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。直感力・感受性の豊かさを生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。直感を論理で補強すると、説得力が増します。"},"LP33-BD22":{"type":"マスターティーチャー型×22タイプ","tendency":"ライフパス33のマスターティーチャー型としての傾向を基本に、大きな構想を形にする力という誕生日の特性が行動スタイルに現れる","strength":"深い愛と奉仕の精神で、人々を導き育てることに大きな喜びを見出す。大きな構想を形にする力を生かした行動スタイルが特徴","scene":"人材育成や、周囲を支え高め合う場面で力を発揮します。小さな一歩から始めると、大きな構想が動き出します。"}},"compat":{"1-1":{"score":85,"comment":"互いの強さを尊重し、同じ目標に向かって力強く進める関係","work":"二人とも先頭に立って牽引する推進力を持ち寄るため、同じ方向に強く踏み込めます。互いを高め合い、目標達成への強い推進力が生まれます。","comm":"どちらも率直に意思を伝えるスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「自ら手本を示して引っ張る指導」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「率先して動きチームを前進させる」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"1-2":{"score":88,"comment":"リーダーシップとサポート力が絶妙に補い合う組み合わせ","work":"先頭に立って牽引する推進力と全体を支え調整するサポート力が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"率直に意思を伝えるスタイルと相手に寄り添い丁寧に聴くスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「自ら手本を示して引っ張る指導」と「相手の気持ちに寄り添う育成」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「率先して動きチームを前進させる」、もう片方が「潤滑油として全体を支える」立場で、役割が自然に分かれチーム全体が機能します。"},"1-3":{"score":80,"comment":"行動力と表現力が組み合わさり、アイデアを形にする力がある","work":"先頭に立って牽引する推進力とアイデアを形にする発想力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"率直に意思を伝えるスタイルと明るく豊かに表現するスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「自ら手本を示して引っ張る指導」と「長所を引き出し励ます指導」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「率先して動きチームを前進させる」力と「場を明るくし雰囲気を作る」力が合わさり、協力すれば幅広い場面に対応できます。"},"1-4":{"score":82,"comment":"開拓力と堅実さが融合し、計画的な実行力を発揮できる","work":"先頭に立って牽引する推進力と計画を堅実に積み上げる構築力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"率直に意思を伝えるスタイルと筋道立てて正確に伝えるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「自ら手本を示して引っ張る指導」と「段取りを示し着実に教える育成」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「率先して動きチームを前進させる」力と「地道な作業を確実にこなす」力が合わさり、協力すれば幅広い場面に対応できます。"},"1-5":{"score":75,"comment":"互いのエネルギーが共鳴し、変化を楽しみながら進める","work":"先頭に立って牽引する推進力と変化に対応し打開する行動力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"率直に意思を伝えるスタイルと軽やかに話題を広げるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「自ら手本を示して引っ張る指導」と「裁量を与え挑戦させる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「率先して動きチームを前進させる」と「新しい風を吹き込み活性化する」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"1-6":{"score":83,"comment":"リーダーシップと思いやりが組み合わさり、人を動かす力がある","work":"先頭に立って牽引する推進力と場を整え責任を果たす調整力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"率直に意思を伝えるスタイルと気遣いながら和やかに話すスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「自ら手本を示して引っ張る指導」と「親身に面倒を見る育成」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「率先して動きチームを前進させる」力と「メンバーを気遣い結束を高める」力が合わさり、協力すれば幅広い場面に対応できます。"},"1-7":{"score":78,"comment":"行動力と分析力が互いを補い、深みのある成果を生み出せる","work":"先頭に立って牽引する推進力と本質を見極める分析力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"率直に意思を伝えるスタイルと深く考えてから言葉を選ぶスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「自ら手本を示して引っ張る指導」と「考えさせ本質を掴ませる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「率先して動きチームを前進させる」と「冷静な分析で判断を支える」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"1-8":{"score":87,"comment":"目標達成への意志と実行力が重なり、大きな成果を狙える","work":"先頭に立って牽引する推進力と目標を達成しきる実行力が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"率直に意思を伝えるスタイルと要点を押さえ力強く伝えるスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「自ら手本を示して引っ張る指導」と「高い目標を課して伸ばす指導」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「率先して動きチームを前進させる」、もう片方が「成果に向けてチームを牽引する」立場で、役割が自然に分かれチーム全体が機能します。"},"1-9":{"score":81,"comment":"ビジョンと行動が組み合わさり、広い影響力を持てる","work":"先頭に立って牽引する推進力と全体を俯瞰する大局観が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"率直に意思を伝えるスタイルと広い視野で受けとめるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「自ら手本を示して引っ張る指導」と「広い視野で方向づける育成」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「率先して動きチームを前進させる」力と「全体最適の視点で調整する」力が合わさり、協力すれば幅広い場面に対応できます。"},"1-11":{"score":78,"comment":"ライフパス11とライフパス1の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"先頭に立って牽引する推進力と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"率直に意思を伝えるスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「自ら手本を示して引っ張る指導」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「率先して動きチームを前進させる」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"1-22":{"score":78,"comment":"ライフパス22とライフパス1の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"先頭に立って牽引する推進力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"率直に意思を伝えるスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「自ら手本を示して引っ張る指導」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「率先して動きチームを前進させる」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"1-33":{"score":78,"comment":"ライフパス33とライフパス1の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"先頭に立って牽引する推進力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"率直に意思を伝えるスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「自ら手本を示して引っ張る指導」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「率先して動きチームを前進させる」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"2-2":{"score":86,"comment":"深い共感と協調で、穏やかながら強固なチームを作れる","work":"二人とも全体を支え調整するサポート力を持ち寄るため、同じ方向に強く踏み込めます。互いを高め合い、目標達成への強い推進力が生まれます。","comm":"どちらも相手に寄り添い丁寧に聴くスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「相手の気持ちに寄り添う育成」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「潤滑油として全体を支える」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"2-3":{"score":84,"comment":"感受性と表現力が融合し、豊かなコミュニケーションができる","work":"全体を支え調整するサポート力とアイデアを形にする発想力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"相手に寄り添い丁寧に聴くスタイルと明るく豊かに表現するスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「相手の気持ちに寄り添う育成」と「長所を引き出し励ます指導」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「潤滑油として全体を支える」力と「場を明るくし雰囲気を作る」力が合わさり、協力すれば幅広い場面に対応できます。"},"2-4":{"score":80,"comment":"協調性と安定性で、着実に信頼関係を築いていける","work":"全体を支え調整するサポート力と計画を堅実に積み上げる構築力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"相手に寄り添い丁寧に聴くスタイルと筋道立てて正確に伝えるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「相手の気持ちに寄り添う育成」と「段取りを示し着実に教える育成」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「潤滑油として全体を支える」力と「地道な作業を確実にこなす」力が合わさり、協力すれば幅広い場面に対応できます。"},"2-5":{"score":72,"comment":"柔軟性と適応力が共鳴し、変化への対応力が高まる","work":"全体を支え調整するサポート力と変化に対応し打開する行動力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"相手に寄り添い丁寧に聴くスタイルと軽やかに話題を広げるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「相手の気持ちに寄り添う育成」と「裁量を与え挑戦させる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「潤滑油として全体を支える」と「新しい風を吹き込み活性化する」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"2-6":{"score":90,"comment":"思いやりと調和の精神が重なり、最高のサポート体制を作れる","work":"全体を支え調整するサポート力と場を整え責任を果たす調整力が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"相手に寄り添い丁寧に聴くスタイルと気遣いながら和やかに話すスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「相手の気持ちに寄り添う育成」と「親身に面倒を見る育成」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「潤滑油として全体を支える」、もう片方が「メンバーを気遣い結束を高める」立場で、役割が自然に分かれチーム全体が機能します。"},"2-7":{"score":76,"comment":"感受性と洞察力が組み合わさり、深い理解が生まれる","work":"全体を支え調整するサポート力と本質を見極める分析力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"相手に寄り添い丁寧に聴くスタイルと深く考えてから言葉を選ぶスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「相手の気持ちに寄り添う育成」と「考えさせ本質を掴ませる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「潤滑油として全体を支える」と「冷静な分析で判断を支える」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"2-8":{"score":79,"comment":"サポート力と推進力が組み合わさり、実行力が高まる","work":"全体を支え調整するサポート力と目標を達成しきる実行力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"相手に寄り添い丁寧に聴くスタイルと要点を押さえ力強く伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「相手の気持ちに寄り添う育成」と「高い目標を課して伸ばす指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「潤滑油として全体を支える」と「成果に向けてチームを牽引する」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"2-9":{"score":85,"comment":"共感力と包容力が重なり、多様な人々をつなげる力がある","work":"全体を支え調整するサポート力と全体を俯瞰する大局観が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"相手に寄り添い丁寧に聴くスタイルと広い視野で受けとめるスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「相手の気持ちに寄り添う育成」と「広い視野で方向づける育成」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「潤滑油として全体を支える」、もう片方が「全体最適の視点で調整する」立場で、役割が自然に分かれチーム全体が機能します。"},"2-11":{"score":78,"comment":"ライフパス11とライフパス2の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"全体を支え調整するサポート力と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"相手に寄り添い丁寧に聴くスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「相手の気持ちに寄り添う育成」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「潤滑油として全体を支える」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"2-22":{"score":78,"comment":"ライフパス22とライフパス2の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"全体を支え調整するサポート力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"相手に寄り添い丁寧に聴くスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「相手の気持ちに寄り添う育成」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「潤滑油として全体を支える」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"2-33":{"score":78,"comment":"ライフパス33とライフパス2の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"全体を支え調整するサポート力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"相手に寄り添い丁寧に聴くスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「相手の気持ちに寄り添う育成」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「潤滑油として全体を支える」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"3-3":{"score":82,"comment":"創造性と表現力が倍増し、場を活気づけるエネルギーがある","work":"二人ともアイデアを形にする発想力を持ち寄るため、同じ方向に強く踏み込めます。役割が重なりやすい点だけ意識すると、より効果的に進められます。","comm":"どちらも明るく豊かに表現するスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「長所を引き出し励ます指導」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「場を明るくし雰囲気を作る」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"3-4":{"score":77,"comment":"自由な発想と堅実な実行が組み合わさり、アイデアが形になる","work":"アイデアを形にする発想力と計画を堅実に積み上げる構築力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"明るく豊かに表現するスタイルと筋道立てて正確に伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「長所を引き出し励ます指導」と「段取りを示し着実に教える育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「場を明るくし雰囲気を作る」と「地道な作業を確実にこなす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"3-5":{"score":88,"comment":"変化と創造性が共鳴し、新しいことへの挑戦力が高まる","work":"アイデアを形にする発想力と変化に対応し打開する行動力が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"明るく豊かに表現するスタイルと軽やかに話題を広げるスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「長所を引き出し励ます指導」と「裁量を与え挑戦させる指導」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「場を明るくし雰囲気を作る」、もう片方が「新しい風を吹き込み活性化する」立場で、役割が自然に分かれチーム全体が機能します。"},"3-6":{"score":85,"comment":"表現力と調和が融合し、場をあたたかく盛り上げる力がある","work":"アイデアを形にする発想力と場を整え責任を果たす調整力が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"明るく豊かに表現するスタイルと気遣いながら和やかに話すスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「長所を引き出し励ます指導」と「親身に面倒を見る育成」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「場を明るくし雰囲気を作る」、もう片方が「メンバーを気遣い結束を高める」立場で、役割が自然に分かれチーム全体が機能します。"},"3-7":{"score":73,"comment":"創造性と深い思考が組み合わさり、ユニークな視点が生まれる","work":"アイデアを形にする発想力と本質を見極める分析力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"明るく豊かに表現するスタイルと深く考えてから言葉を選ぶスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「長所を引き出し励ます指導」と「考えさせ本質を掴ませる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「場を明るくし雰囲気を作る」と「冷静な分析で判断を支える」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"3-8":{"score":80,"comment":"発信力と実行力が組み合わさり、成果を広める力がある","work":"アイデアを形にする発想力と目標を達成しきる実行力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"明るく豊かに表現するスタイルと要点を押さえ力強く伝えるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「長所を引き出し励ます指導」と「高い目標を課して伸ばす指導」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「場を明るくし雰囲気を作る」力と「成果に向けてチームを牽引する」力が合わさり、協力すれば幅広い場面に対応できます。"},"3-9":{"score":87,"comment":"表現力と包容力が重なり、多くの人に届くメッセージを発せる","work":"アイデアを形にする発想力と全体を俯瞰する大局観が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"明るく豊かに表現するスタイルと広い視野で受けとめるスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「長所を引き出し励ます指導」と「広い視野で方向づける育成」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「場を明るくし雰囲気を作る」、もう片方が「全体最適の視点で調整する」立場で、役割が自然に分かれチーム全体が機能します。"},"3-11":{"score":78,"comment":"ライフパス11とライフパス3の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"アイデアを形にする発想力と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"明るく豊かに表現するスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「長所を引き出し励ます指導」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「場を明るくし雰囲気を作る」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"3-22":{"score":78,"comment":"ライフパス22とライフパス3の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"アイデアを形にする発想力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"明るく豊かに表現するスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「長所を引き出し励ます指導」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「場を明るくし雰囲気を作る」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"3-33":{"score":78,"comment":"ライフパス33とライフパス3の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"アイデアを形にする発想力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"明るく豊かに表現するスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「長所を引き出し励ます指導」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「場を明るくし雰囲気を作る」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"4-4":{"score":79,"comment":"お互いの堅実さが強固な基盤を作り、安心して進める関係","work":"二人とも計画を堅実に積み上げる構築力を持ち寄るため、同じ方向に強く踏み込めます。役割が重なりやすい点だけ意識すると、より効果的に進められます。","comm":"どちらも筋道立てて正確に伝えるスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「段取りを示し着実に教える育成」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「地道な作業を確実にこなす」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"4-5":{"score":74,"comment":"安定と変化のバランスが取れ、着実に新しいことに挑める","work":"計画を堅実に積み上げる構築力と変化に対応し打開する行動力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"筋道立てて正確に伝えるスタイルと軽やかに話題を広げるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「段取りを示し着実に教える育成」と「裁量を与え挑戦させる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「地道な作業を確実にこなす」と「新しい風を吹き込み活性化する」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"4-6":{"score":84,"comment":"責任感と思いやりが重なり、信頼できる関係を築ける","work":"計画を堅実に積み上げる構築力と場を整え責任を果たす調整力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"筋道立てて正確に伝えるスタイルと気遣いながら和やかに話すスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「段取りを示し着実に教える育成」と「親身に面倒を見る育成」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「地道な作業を確実にこなす」力と「メンバーを気遣い結束を高める」力が合わさり、協力すれば幅広い場面に対応できます。"},"4-7":{"score":86,"comment":"計画力と分析力が組み合わさり、精度の高い成果を出せる","work":"計画を堅実に積み上げる構築力と本質を見極める分析力が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"筋道立てて正確に伝えるスタイルと深く考えてから言葉を選ぶスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「段取りを示し着実に教える育成」と「考えさせ本質を掴ませる指導」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「地道な作業を確実にこなす」、もう片方が「冷静な分析で判断を支える」立場で、役割が自然に分かれチーム全体が機能します。"},"4-8":{"score":88,"comment":"堅実さと実行力が融合し、確実に大きな目標を達成できる","work":"計画を堅実に積み上げる構築力と目標を達成しきる実行力が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"筋道立てて正確に伝えるスタイルと要点を押さえ力強く伝えるスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「段取りを示し着実に教える育成」と「高い目標を課して伸ばす指導」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「地道な作業を確実にこなす」、もう片方が「成果に向けてチームを牽引する」立場で、役割が自然に分かれチーム全体が機能します。"},"4-9":{"score":78,"comment":"基盤づくりと大局観が組み合わさり、広い視野で進められる","work":"計画を堅実に積み上げる構築力と全体を俯瞰する大局観は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"筋道立てて正確に伝えるスタイルと広い視野で受けとめるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「段取りを示し着実に教える育成」と「広い視野で方向づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「地道な作業を確実にこなす」と「全体最適の視点で調整する」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"4-11":{"score":78,"comment":"ライフパス11とライフパス4の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"計画を堅実に積み上げる構築力と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"筋道立てて正確に伝えるスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「段取りを示し着実に教える育成」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「地道な作業を確実にこなす」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"4-22":{"score":78,"comment":"ライフパス22とライフパス4の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"計画を堅実に積み上げる構築力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"筋道立てて正確に伝えるスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「段取りを示し着実に教える育成」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「地道な作業を確実にこなす」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"4-33":{"score":78,"comment":"ライフパス33とライフパス4の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"計画を堅実に積み上げる構築力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"筋道立てて正確に伝えるスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「段取りを示し着実に教える育成」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「地道な作業を確実にこなす」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"5-5":{"score":76,"comment":"変化への適応力が重なり、新しい環境でも力を発揮できる","work":"二人とも変化に対応し打開する行動力を持ち寄るため、同じ方向に強く踏み込めます。役割が重なりやすい点だけ意識すると、より効果的に進められます。","comm":"どちらも軽やかに話題を広げるスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「裁量を与え挑戦させる指導」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「新しい風を吹き込み活性化する」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"5-6":{"score":81,"comment":"自由と調和のバランスが取れ、活動的かつ温かい関係ができる","work":"変化に対応し打開する行動力と場を整え責任を果たす調整力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"軽やかに話題を広げるスタイルと気遣いながら和やかに話すスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「裁量を与え挑戦させる指導」と「親身に面倒を見る育成」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「新しい風を吹き込み活性化する」力と「メンバーを気遣い結束を高める」力が合わさり、協力すれば幅広い場面に対応できます。"},"5-7":{"score":75,"comment":"好奇心と探究心が共鳴し、常に新しい発見がある関係","work":"変化に対応し打開する行動力と本質を見極める分析力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"軽やかに話題を広げるスタイルと深く考えてから言葉を選ぶスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「裁量を与え挑戦させる指導」と「考えさせ本質を掴ませる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「新しい風を吹き込み活性化する」と「冷静な分析で判断を支える」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"5-8":{"score":83,"comment":"行動力とエネルギーが重なり、大胆に目標に向かえる","work":"変化に対応し打開する行動力と目標を達成しきる実行力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"軽やかに話題を広げるスタイルと要点を押さえ力強く伝えるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「裁量を与え挑戦させる指導」と「高い目標を課して伸ばす指導」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「新しい風を吹き込み活性化する」力と「成果に向けてチームを牽引する」力が合わさり、協力すれば幅広い場面に対応できます。"},"5-9":{"score":80,"comment":"自由な発想と包容力が融合し、可能性を広げる力がある","work":"変化に対応し打開する行動力と全体を俯瞰する大局観が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"軽やかに話題を広げるスタイルと広い視野で受けとめるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「裁量を与え挑戦させる指導」と「広い視野で方向づける育成」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「新しい風を吹き込み活性化する」力と「全体最適の視点で調整する」力が合わさり、協力すれば幅広い場面に対応できます。"},"5-11":{"score":78,"comment":"ライフパス11とライフパス5の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"変化に対応し打開する行動力と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"軽やかに話題を広げるスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「裁量を与え挑戦させる指導」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「新しい風を吹き込み活性化する」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"5-22":{"score":78,"comment":"ライフパス22とライフパス5の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"変化に対応し打開する行動力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"軽やかに話題を広げるスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「裁量を与え挑戦させる指導」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「新しい風を吹き込み活性化する」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"5-33":{"score":78,"comment":"ライフパス33とライフパス5の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"変化に対応し打開する行動力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"軽やかに話題を広げるスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「裁量を与え挑戦させる指導」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「新しい風を吹き込み活性化する」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"6-6":{"score":88,"comment":"思いやりと調和が二重になり、最も心地よい環境を作れる","work":"二人とも場を整え責任を果たす調整力を持ち寄るため、同じ方向に強く踏み込めます。互いを高め合い、目標達成への強い推進力が生まれます。","comm":"どちらも気遣いながら和やかに話すスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「親身に面倒を見る育成」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「メンバーを気遣い結束を高める」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"6-7":{"score":79,"comment":"ケアと洞察力が組み合わさり、深く的確なサポートができる","work":"場を整え責任を果たす調整力と本質を見極める分析力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"気遣いながら和やかに話すスタイルと深く考えてから言葉を選ぶスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「親身に面倒を見る育成」と「考えさせ本質を掴ませる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「メンバーを気遣い結束を高める」と「冷静な分析で判断を支える」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"6-8":{"score":82,"comment":"思いやりと推進力が融合し、人を大切にしながら進められる","work":"場を整え責任を果たす調整力と目標を達成しきる実行力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"気遣いながら和やかに話すスタイルと要点を押さえ力強く伝えるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「親身に面倒を見る育成」と「高い目標を課して伸ばす指導」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「メンバーを気遣い結束を高める」力と「成果に向けてチームを牽引する」力が合わさり、協力すれば幅広い場面に対応できます。"},"6-9":{"score":91,"comment":"調和と包容力が重なり、誰もが安心できる場を作れる","work":"場を整え責任を果たす調整力と全体を俯瞰する大局観が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"気遣いながら和やかに話すスタイルと広い視野で受けとめるスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「親身に面倒を見る育成」と「広い視野で方向づける育成」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「メンバーを気遣い結束を高める」、もう片方が「全体最適の視点で調整する」立場で、役割が自然に分かれチーム全体が機能します。"},"6-11":{"score":78,"comment":"ライフパス11とライフパス6の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"場を整え責任を果たす調整力と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"気遣いながら和やかに話すスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「親身に面倒を見る育成」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「メンバーを気遣い結束を高める」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"6-22":{"score":78,"comment":"ライフパス22とライフパス6の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"場を整え責任を果たす調整力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"気遣いながら和やかに話すスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「親身に面倒を見る育成」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「メンバーを気遣い結束を高める」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"6-33":{"score":78,"comment":"ライフパス33とライフパス6の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"場を整え責任を果たす調整力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"気遣いながら和やかに話すスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「親身に面倒を見る育成」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「メンバーを気遣い結束を高める」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"7-7":{"score":77,"comment":"深い思考と洞察力が共鳴し、本質を追求する力が高まる","work":"二人とも本質を見極める分析力を持ち寄るため、同じ方向に強く踏み込めます。役割が重なりやすい点だけ意識すると、より効果的に進められます。","comm":"どちらも深く考えてから言葉を選ぶスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「考えさせ本質を掴ませる指導」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「冷静な分析で判断を支える」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"7-8":{"score":80,"comment":"分析力と行動力が融合し、戦略的に大きな成果を出せる","work":"本質を見極める分析力と目標を達成しきる実行力が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"深く考えてから言葉を選ぶスタイルと要点を押さえ力強く伝えるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「考えさせ本質を掴ませる指導」と「高い目標を課して伸ばす指導」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「冷静な分析で判断を支える」力と「成果に向けてチームを牽引する」力が合わさり、協力すれば幅広い場面に対応できます。"},"7-9":{"score":83,"comment":"洞察力と広い視野が組み合わさり、本質を見抜く力がある","work":"本質を見極める分析力と全体を俯瞰する大局観が補い合い、プロジェクト推進で良いパートナーシップを築けます。","comm":"深く考えてから言葉を選ぶスタイルと広い視野で受けとめるスタイルの違いが、互いの視点を広げます。伝え方の癖を知っておくと対話が円滑になります。","leader":"「考えさせ本質を掴ませる指導」と「広い視野で方向づける育成」を互いに理解すれば、指導と成長の良いサイクルが生まれます。","team":"「冷静な分析で判断を支える」力と「全体最適の視点で調整する」力が合わさり、協力すれば幅広い場面に対応できます。"},"7-11":{"score":78,"comment":"ライフパス11とライフパス7の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"本質を見極める分析力と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"深く考えてから言葉を選ぶスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「考えさせ本質を掴ませる指導」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「冷静な分析で判断を支える」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"7-22":{"score":78,"comment":"ライフパス22とライフパス7の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"本質を見極める分析力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"深く考えてから言葉を選ぶスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「考えさせ本質を掴ませる指導」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「冷静な分析で判断を支える」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"7-33":{"score":78,"comment":"ライフパス33とライフパス7の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"本質を見極める分析力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"深く考えてから言葉を選ぶスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「考えさせ本質を掴ませる指導」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「冷静な分析で判断を支える」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"8-8":{"score":84,"comment":"実行力とエネルギーが重なり、大きな目標に向かって進める","work":"二人とも目標を達成しきる実行力を持ち寄るため、同じ方向に強く踏み込めます。役割が重なりやすい点だけ意識すると、より効果的に進められます。","comm":"どちらも要点を押さえ力強く伝えるスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「高い目標を課して伸ばす指導」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「成果に向けてチームを牽引する」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"8-9":{"score":86,"comment":"達成力と大局観が融合し、社会的な影響力を持てる","work":"目標を達成しきる実行力と全体を俯瞰する大局観が見事に噛み合い、目標達成に向けて高い成果が期待できる組み合わせです。","comm":"要点を押さえ力強く伝えるスタイルと広い視野で受けとめるスタイルが自然に響き合い、情報共有や意思疎通がスムーズに進みます。","leader":"「高い目標を課して伸ばす指導」と「広い視野で方向づける育成」が噛み合い、上司・部下どちらの立場でも育成・支援がうまく回ります。","team":"片方が「成果に向けてチームを牽引する」、もう片方が「全体最適の視点で調整する」立場で、役割が自然に分かれチーム全体が機能します。"},"8-11":{"score":78,"comment":"ライフパス11とライフパス8の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"目標を達成しきる実行力と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"要点を押さえ力強く伝えるスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「高い目標を課して伸ばす指導」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「成果に向けてチームを牽引する」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"8-22":{"score":78,"comment":"ライフパス22とライフパス8の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"目標を達成しきる実行力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"要点を押さえ力強く伝えるスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「高い目標を課して伸ばす指導」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「成果に向けてチームを牽引する」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"8-33":{"score":78,"comment":"ライフパス33とライフパス8の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"目標を達成しきる実行力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"要点を押さえ力強く伝えるスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「高い目標を課して伸ばす指導」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「成果に向けてチームを牽引する」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"9-9":{"score":89,"comment":"包容力と奉仕の精神が共鳴し、多くの人を助ける力がある","work":"二人とも全体を俯瞰する大局観を持ち寄るため、同じ方向に強く踏み込めます。互いを高め合い、目標達成への強い推進力が生まれます。","comm":"どちらも広い視野で受けとめるスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「広い視野で方向づける育成」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「全体最適の視点で調整する」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"9-11":{"score":78,"comment":"ライフパス11とライフパス9の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"全体を俯瞰する大局観と直感で方向性を示す洞察力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"広い視野で受けとめるスタイルと感性で機微を捉えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「広い視野で方向づける育成」と「気づきを与え可能性を開く指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「全体最適の視点で調整する」と「鋭い感性で気づきをもたらす」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"9-22":{"score":78,"comment":"ライフパス22とライフパス9の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"全体を俯瞰する大局観と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"広い視野で受けとめるスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「広い視野で方向づける育成」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「全体最適の視点で調整する」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"9-33":{"score":78,"comment":"ライフパス33とライフパス9の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"全体を俯瞰する大局観と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"広い視野で受けとめるスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「広い視野で方向づける育成」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「全体最適の視点で調整する」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"11-11":{"score":78,"comment":"ライフパス11とライフパス11の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"二人とも直感で方向性を示す洞察力を持ち寄るため、同じ方向に強く踏み込めます。役割が重なりやすい点だけ意識すると、より効果的に進められます。","comm":"どちらも感性で機微を捉えるスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「気づきを与え可能性を開く指導」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「鋭い感性で気づきをもたらす」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"11-22":{"score":78,"comment":"ライフパス22とライフパス11の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"直感で方向性を示す洞察力と大きな構想を現実化する実現力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"感性で機微を捉えるスタイルと大局と具体を結びつけて語るスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「気づきを与え可能性を開く指導」と「大きな絵を見せて動機づける育成」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「鋭い感性で気づきをもたらす」と「大きな成果へチームを導く」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"11-33":{"score":78,"comment":"ライフパス33とライフパス11の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"直感で方向性を示す洞察力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"感性で機微を捉えるスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「気づきを与え可能性を開く指導」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「鋭い感性で気づきをもたらす」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"22-22":{"score":78,"comment":"ライフパス22とライフパス22の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"二人とも大きな構想を現実化する実現力を持ち寄るため、同じ方向に強く踏み込めます。役割が重なりやすい点だけ意識すると、より効果的に進められます。","comm":"どちらも大局と具体を結びつけて語るスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「大きな絵を見せて動機づける育成」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「大きな成果へチームを導く」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"},"22-33":{"score":78,"comment":"ライフパス33とライフパス22の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"大きな構想を現実化する実現力と人を導き育てる指導力は持ち味が異なりますが、役割を分担すれば互いの強みを活かし合えます。","comm":"大局と具体を結びつけて語るスタイルと温かく包み込むように伝えるスタイルという違いがあります。会話のテンポや好む伝え方を意識すると、すれ違いを減らせます。","leader":"「大きな絵を見せて動機づける育成」と「深い信頼で人を育てる指導」は指導スタイルが異なるため、期待や進め方を言葉で共有すると噛み合います。","team":"「大きな成果へチームを導く」と「周囲を支え高め合う土壌を作る」は持ち場が違うため、役割分担を意識するとチームとして力を発揮できます。"},"33-33":{"score":78,"comment":"ライフパス33とライフパス33の組み合わせは、互いの個性を尊重することで良い関係が築ける","work":"二人とも人を導き育てる指導力を持ち寄るため、同じ方向に強く踏み込めます。役割が重なりやすい点だけ意識すると、より効果的に進められます。","comm":"どちらも温かく包み込むように伝えるスタイルのため、感覚が近く話が通じやすい関係です。同じ傾向ゆえの盲点だけ補い合うと、さらに対話が深まります。","leader":"どちらも「深い信頼で人を育てる指導」を旨とするため、指導観が一致し信頼関係を築きやすい間柄です。","team":"二人とも「周囲を支え高め合う土壌を作る」役割を担うため、同じ持ち場が重なりやすい点を分担すれば、チーム力が安定します。"}},"bdadj":{"1-1":{"adj":3,"comment":"二人とも日々の行動で「主体的に動く」傾向が共通し、息の合った進め方ができます。"},"1-2":{"adj":2,"comment":"「主体的に動く」と「周囲と歩調を合わせる」は持ち味が違い、互いの足りない部分を補い合えます。"},"1-3":{"adj":2,"comment":"「主体的に動く」と「明るく発信する」は持ち味が違い、互いの足りない部分を補い合えます。"},"1-4":{"adj":2,"comment":"「主体的に動く」と「着実に進める」は持ち味が違い、互いの足りない部分を補い合えます。"},"1-5":{"adj":2,"comment":"「主体的に動く」と「変化を楽しむ」は持ち味が違い、互いの足りない部分を補い合えます。"},"1-6":{"adj":2,"comment":"「主体的に動く」と「周囲を気遣う」は持ち味が違い、互いの足りない部分を補い合えます。"},"1-7":{"adj":-1,"comment":"「主体的に動く」と「じっくり考える」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"1-8":{"adj":4,"comment":"「主体的に動く」と「成果を出しに行く」は気質が近く、自然と歩調が合いやすい補完関係です。"},"1-9":{"adj":-1,"comment":"「主体的に動く」と「広く受けとめる」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"1-11":{"adj":-1,"comment":"「主体的に動く」と「直感を大切にする」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"1-22":{"adj":2,"comment":"「主体的に動く」と「大きく構想する」は持ち味が違い、互いの足りない部分を補い合えます。"},"2-2":{"adj":3,"comment":"二人とも日々の行動で「周囲と歩調を合わせる」傾向が共通し、息の合った進め方ができます。"},"2-3":{"adj":2,"comment":"「周囲と歩調を合わせる」と「明るく発信する」は持ち味が違い、互いの足りない部分を補い合えます。"},"2-4":{"adj":-1,"comment":"「周囲と歩調を合わせる」と「着実に進める」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"2-5":{"adj":2,"comment":"「周囲と歩調を合わせる」と「変化を楽しむ」は持ち味が違い、互いの足りない部分を補い合えます。"},"2-6":{"adj":4,"comment":"「周囲と歩調を合わせる」と「周囲を気遣う」は気質が近く、自然と歩調が合いやすい補完関係です。"},"2-7":{"adj":2,"comment":"「周囲と歩調を合わせる」と「じっくり考える」は持ち味が違い、互いの足りない部分を補い合えます。"},"2-8":{"adj":2,"comment":"「周囲と歩調を合わせる」と「成果を出しに行く」は持ち味が違い、互いの足りない部分を補い合えます。"},"2-9":{"adj":2,"comment":"「周囲と歩調を合わせる」と「広く受けとめる」は持ち味が違い、互いの足りない部分を補い合えます。"},"2-11":{"adj":2,"comment":"「周囲と歩調を合わせる」と「直感を大切にする」は持ち味が違い、互いの足りない部分を補い合えます。"},"2-22":{"adj":-1,"comment":"「周囲と歩調を合わせる」と「大きく構想する」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"3-3":{"adj":3,"comment":"二人とも日々の行動で「明るく発信する」傾向が共通し、息の合った進め方ができます。"},"3-4":{"adj":-1,"comment":"「明るく発信する」と「着実に進める」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"3-5":{"adj":4,"comment":"「明るく発信する」と「変化を楽しむ」は気質が近く、自然と歩調が合いやすい補完関係です。"},"3-6":{"adj":2,"comment":"「明るく発信する」と「周囲を気遣う」は持ち味が違い、互いの足りない部分を補い合えます。"},"3-7":{"adj":-1,"comment":"「明るく発信する」と「じっくり考える」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"3-8":{"adj":2,"comment":"「明るく発信する」と「成果を出しに行く」は持ち味が違い、互いの足りない部分を補い合えます。"},"3-9":{"adj":-1,"comment":"「明るく発信する」と「広く受けとめる」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"3-11":{"adj":-1,"comment":"「明るく発信する」と「直感を大切にする」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"3-22":{"adj":-1,"comment":"「明るく発信する」と「大きく構想する」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"4-4":{"adj":3,"comment":"二人とも日々の行動で「着実に進める」傾向が共通し、息の合った進め方ができます。"},"4-5":{"adj":-1,"comment":"「着実に進める」と「変化を楽しむ」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"4-6":{"adj":-1,"comment":"「着実に進める」と「周囲を気遣う」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"4-7":{"adj":2,"comment":"「着実に進める」と「じっくり考える」は持ち味が違い、互いの足りない部分を補い合えます。"},"4-8":{"adj":2,"comment":"「着実に進める」と「成果を出しに行く」は持ち味が違い、互いの足りない部分を補い合えます。"},"4-9":{"adj":2,"comment":"「着実に進める」と「広く受けとめる」は持ち味が違い、互いの足りない部分を補い合えます。"},"4-11":{"adj":2,"comment":"「着実に進める」と「直感を大切にする」は持ち味が違い、互いの足りない部分を補い合えます。"},"4-22":{"adj":4,"comment":"「着実に進める」と「大きく構想する」は気質が近く、自然と歩調が合いやすい補完関係です。"},"5-5":{"adj":3,"comment":"二人とも日々の行動で「変化を楽しむ」傾向が共通し、息の合った進め方ができます。"},"5-6":{"adj":2,"comment":"「変化を楽しむ」と「周囲を気遣う」は持ち味が違い、互いの足りない部分を補い合えます。"},"5-7":{"adj":-1,"comment":"「変化を楽しむ」と「じっくり考える」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"5-8":{"adj":2,"comment":"「変化を楽しむ」と「成果を出しに行く」は持ち味が違い、互いの足りない部分を補い合えます。"},"5-9":{"adj":-1,"comment":"「変化を楽しむ」と「広く受けとめる」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"5-11":{"adj":-1,"comment":"「変化を楽しむ」と「直感を大切にする」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"5-22":{"adj":-1,"comment":"「変化を楽しむ」と「大きく構想する」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"6-6":{"adj":3,"comment":"二人とも日々の行動で「周囲を気遣う」傾向が共通し、息の合った進め方ができます。"},"6-7":{"adj":2,"comment":"「周囲を気遣う」と「じっくり考える」は持ち味が違い、互いの足りない部分を補い合えます。"},"6-8":{"adj":2,"comment":"「周囲を気遣う」と「成果を出しに行く」は持ち味が違い、互いの足りない部分を補い合えます。"},"6-9":{"adj":2,"comment":"「周囲を気遣う」と「広く受けとめる」は持ち味が違い、互いの足りない部分を補い合えます。"},"6-11":{"adj":2,"comment":"「周囲を気遣う」と「直感を大切にする」は持ち味が違い、互いの足りない部分を補い合えます。"},"6-22":{"adj":-1,"comment":"「周囲を気遣う」と「大きく構想する」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"7-7":{"adj":3,"comment":"二人とも日々の行動で「じっくり考える」傾向が共通し、息の合った進め方ができます。"},"7-8":{"adj":-1,"comment":"「じっくり考える」と「成果を出しに行く」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"7-9":{"adj":4,"comment":"「じっくり考える」と「広く受けとめる」は気質が近く、自然と歩調が合いやすい補完関係です。"},"7-11":{"adj":4,"comment":"「じっくり考える」と「直感を大切にする」は気質が近く、自然と歩調が合いやすい補完関係です。"},"7-22":{"adj":2,"comment":"「じっくり考える」と「大きく構想する」は持ち味が違い、互いの足りない部分を補い合えます。"},"8-8":{"adj":3,"comment":"二人とも日々の行動で「成果を出しに行く」傾向が共通し、息の合った進め方ができます。"},"8-9":{"adj":-1,"comment":"「成果を出しに行く」と「広く受けとめる」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"8-11":{"adj":-1,"comment":"「成果を出しに行く」と「直感を大切にする」はリズムが異なるため、進め方の確認を丁寧に行うと噛み合います。"},"8-22":{"adj":2,"comment":"「成果を出しに行く」と「大きく構想する」は持ち味が違い、互いの足りない部分を補い合えます。"},"9-9":{"adj":3,"comment":"二人とも日々の行動で「広く受けとめる」傾向が共通し、息の合った進め方ができます。"},"9-11":{"adj":4,"comment":"「広く受けとめる」と「直感を大切にする」は気質が近く、自然と歩調が合いやすい補完関係です。"},"9-22":{"adj":2,"comment":"「広く受けとめる」と「大きく構想する」は持ち味が違い、互いの足りない部分を補い合えます。"},"11-11":{"adj":3,"comment":"二人とも日々の行動で「直感を大切にする」傾向が共通し、息の合った進め方ができます。"},"11-22":{"adj":2,"comment":"「直感を大切にする」と「大きく構想する」は持ち味が違い、互いの足りない部分を補い合えます。"},"22-22":{"adj":3,"comment":"二人とも日々の行動で「大きく構想する」傾向が共通し、息の合った進め方ができます。"}}};
+
+// 星空生成
+(function(){const s=document.getElementById('sky');for(let i=0;i<46;i++){const d=document.createElement('div');d.className='star';const sz=Math.random()*2+1;d.style.width=d.style.height=sz+'px';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*70+'%';d.style.animationDelay=Math.random()*4+'s';s.appendChild(d);}})();
+
+// 数秘計算
+function reduce(n,keep){while(n>9){if(keep&&(n==11||n==22||n==33))return n;n=String(n).split('').reduce((a,b)=>a+ +b,0);}return n;}
+function lifePath(dateStr){const d=dateStr.replace(/-/g,'');let s=d.split('').reduce((a,b)=>a+ +b,0);return reduce(s,true);}
+function birthDay(dateStr){let day=+dateStr.split('-')[2];if(day==11||day==22)return day;if(day<10)return day;let s=Math.floor(day/10)+day%10;if(s==11||s==22)return s;return reduce(s,false);}
+function keyOf(dateStr){return 'LP'+lifePath(dateStr)+'-BD'+birthDay(dateStr);}
+
+// タブ
+function tab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.t==t));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));document.getElementById('p-'+t).classList.add('on');if(t=='solo'||t=='pair'||t=='mng')renderEmps();if(t=='rank')syncRankControls();if(t=='dist')syncDistControls();}
+
+// 個人診断
+// ── 生年月日の直接入力（数字8桁→自動でハイフン、区切り入力も許容）──
+function fmtDateInput(el){var v=el.value.replace(/[^0-9]/g,'').slice(0,8);var o=v;if(v.length>6)o=v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6);else if(v.length>4)o=v.slice(0,4)+'-'+v.slice(4);el.value=o;}
+function parseDate(s){if(!s)return null;s=String(s).trim();var y,m,d;if(/[^0-9]/.test(s)){var p=s.split(/[^0-9]+/).filter(Boolean);if(p.length!==3)return null;y=+p[0];m=+p[1];d=+p[2];}else if(s.length===8){y=+s.slice(0,4);m=+s.slice(4,6);d=+s.slice(6,8);}else return null;if(!y||!m||!d)return null;if(y<1900||y>new Date().getFullYear())return null;if(m<1||m>12||d<1||d>31)return null;var dt=new Date(y,m-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return null;return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');}
+
+function readSolo(){const ei=document.getElementById('solo-emp').value;const dtIn=document.getElementById('solo-date').value;
+let dt,who='';
+if(ei!==''){dt=EMPS[+ei].date;who=EMPS[+ei].name;}
+else{const p=parseDate(dtIn);if(!p){alert('生年月日を数字で入力（例：19850715 → 1985-07-15）するか、名簿から社員を選んでください');return;}dt=p;}
+const lp=lifePath(dt),bd=birthDay(dt),k=keyOf(dt);const info=M.diag[k];if(!info){alert('診断データが見つかりませんでした');return;}
+const r=document.getElementById('solo-res');
+r.innerHTML=`<div class="card">
+${who?`<div class="type-name" style="font-size:17px;margin-bottom:14px">${esc(who)}</div>`:''}
+<div class="numrow">
+<div class="numbox"><div class="v">${lp}</div><div class="k">ライフパス</div></div>
+<div class="numbox"><div class="v">${bd}</div><div class="k">誕生日数</div></div>
+</div>
+<div class="type-name">${info.type}</div>
+<div class="divider"></div>
+<div class="sect"><div class="h">人物の傾向</div><div class="t">${info.tendency}</div></div>
+<div class="sect"><div class="h">強み</div><div class="t">${info.strength}</div></div>
+<div class="sect"><div class="h">活躍しやすい場面</div><div class="t">${info.scene}</div></div>
+</div>`;
+r.classList.add('on');r.scrollIntoView({behavior:'smooth',block:'nearest'});}
+
+// 相性キー（小-大）
+function pairKey(a,b){return Math.min(a,b)+'-'+Math.max(a,b);}
+
+function readPair(){const dt=document.getElementById('pair-date').value;const eiA=document.getElementById('pair-emp-a').value;const ei=document.getElementById('pair-emp').value;
+let dtA,nameA;
+if(eiA!==''){dtA=EMPS[+eiA].date;nameA=EMPS[+eiA].name;}
+else if(dt){const p=parseDate(dt);if(!p){alert('対象者の生年月日を数字で入力（例：19850715）するか、名簿から選んでください');return;}dtA=p;nameA='対象者';}
+else{alert('対象者を生年月日か名簿から選んでください');return;}
+if(ei===''){alert('相手の社員を選んでください');return;}
+const emps=getEmps();const emp=emps[+ei];
+const lpA=lifePath(dtA),bdA=birthDay(dtA),kA=keyOf(dtA);
+const lpB=lifePath(emp.date),bdB=birthDay(emp.date),kB=keyOf(emp.date);
+const ck=pairKey(lpA,lpB);const comp=M.compat[ck]||{score:78,comment:'',work:'',comm:'',leader:'',team:''};
+const bk=pairKey(bdA,bdB);const adj=M.bdadj[bk]||{adj:0,comment:''};
+let score=Math.min(99,(comp.score||78)+(adj.adj||0));
+const tA=(M.diag[kA]||{}).type||'';const tB=(M.diag[kB]||{}).type||'';
+const circ=2*Math.PI*54;const off=circ*(1-score/100);
+const r=document.getElementById('pair-res');
+r.innerHTML=`<div class="card">
+<div class="score-ring">
+<svg width="130" height="130">
+<circle cx="65" cy="65" r="54" fill="none" stroke="#3d3158" stroke-width="6"/>
+<circle cx="65" cy="65" r="54" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${off}"/>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c4f5"/><stop offset="1" stop-color="#b89ee0"/></linearGradient></defs>
+</svg>
+<div class="score-num"><div class="n">${score}</div><div class="p">相性</div></div>
+</div>
+<div class="pair">
+<div class="pcol"><div class="who">${esc(nameA)}</div><div class="nm">LP${lpA}・BD${bdA}</div><div class="ty">${tA}</div></div>
+<div class="pcol"><div class="who">${esc(emp.name)}</div><div class="nm">LP${lpB}・BD${bdB}</div><div class="ty">${tB}</div></div>
+</div>
+<div class="sect" style="text-align:center;margin-bottom:16px"><div class="t" style="font-size:14px;color:var(--gold-bright)">${comp.comment||''}</div></div>
+${adj.comment?`<div class="adj-note">誕生日数による補正：${adj.comment}</div>`:''}
+<div class="cmt-block"><div class="ch">仕事の相性</div><div class="ct">${comp.work||''}</div></div>
+<div class="cmt-block"><div class="ch">会話の相性</div><div class="ct">${comp.comm||''}</div></div>
+<div class="cmt-block"><div class="ch">指導・育成の相性</div><div class="ct">${comp.leader||''}</div></div>
+<div class="cmt-block"><div class="ch">同僚としての相性</div><div class="ct">${comp.team||''}</div></div>
+</div>`;
+r.classList.add('on');r.scrollIntoView({behavior:'smooth',block:'nearest'});}
+
+// 社員名簿（端末内に保存。実機ブラウザで永続化）
+let EMPS=[];
+function getEmps(){return EMPS;}
+function saveEmps(){try{localStorage.setItem('jumoku_emps',JSON.stringify(EMPS));}catch(e){}}
+function loadEmps(){try{const s=localStorage.getItem('jumoku_emps');if(s)EMPS=JSON.parse(s);}catch(e){EMPS=[];}}
+function addEmp(){const n=document.getElementById('mng-name').value.trim();const dp=document.getElementById('mng-dept').value.trim();const dt=document.getElementById('mng-date').value;
+if(!n){alert('氏名を入力してください');return;}const pd=parseDate(dt);if(!pd){alert('生年月日を数字で入力してください（例：19850715 → 1985-07-15）');return;}
+EMPS.push({name:n,dept:dp,date:pd});saveEmps();
+document.getElementById('mng-name').value='';document.getElementById('mng-dept').value='';document.getElementById('mng-date').value='';
+renderEmps();}
+function delEmp(i){if(confirm('この社員を名簿から削除しますか？')){EMPS.splice(i,1);saveEmps();renderEmps();}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function renderEmps(){
+const list=document.getElementById('emp-list');
+if(EMPS.length===0){list.innerHTML='<div class="empty">まだ社員が登録されていません。<br>上のフォームから加えてください。</div>';}
+else{list.innerHTML=EMPS.map((e,i)=>{const lp=lifePath(e.date),bd=birthDay(e.date);return `<div class="emp-item"><div class="ei"><div class="en">${esc(e.name)}</div><div class="ed">${e.dept?esc(e.dept)+' ・ ':''}LP${lp}・BD${bd}</div></div><button class="emp-del" onclick="delEmp(${i})">削除</button></div>`;}).join('');}
+// プルダウン更新（個人診断・相性の対象者・相性の相手）
+const opts=EMPS.length===0
+  ?'<option value="">（名簿に社員がいません）</option>'
+  :'<option value="">選んでください</option>'+EMPS.map((e,i)=>`<option value="${i}">${esc(e.name)}${e.dept?' （'+esc(e.dept)+'）':''}</option>`).join('');
+['solo-emp','pair-emp-a','pair-emp'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+const hint=document.getElementById('pair-hint');
+if(hint)hint.textContent=EMPS.length===0?'「名簿」タブから社員を登録してください。':'';
+}
+
+// 名簿の書き出し（JSONファイルとしてダウンロード）
+function exportEmps(){
+  if(EMPS.length===0){alert('名簿が空です。先に社員を登録してください。');return;}
+  const payload={app:'数秘の樹',type:'meibo',version:1,exported:new Date().toISOString(),employees:EMPS};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='jumoku-meibo.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+// 名簿の読み込み（JSONファイルから）
+function importEmps(input){
+  const file=input.files&&input.files[0];if(!file){return;}
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    let parsed;
+    try{parsed=JSON.parse(ev.target.result);}catch(e){alert('ファイルを読み取れませんでした。正しい名簿ファイルか確認してください。');input.value='';return;}
+    // 配列そのもの、または {employees:[...]} の両形式を受け付ける
+    let list=Array.isArray(parsed)?parsed:(parsed.employees||null);
+    if(!Array.isArray(list)){alert('名簿の形式が違うようです。氏名・部署・生年月日を含むファイルを選んでください。');input.value='';return;}
+    // 検証して整形
+    const clean=[];const errs=[];
+    list.forEach((e,idx)=>{
+      const name=(e.name||e['氏名']||'').toString().trim();
+      const dept=(e.dept||e['部署']||'').toString().trim();
+      let date=(e.date||e['生年月日']||'').toString().trim();
+      // 1985/7/15 や 1985.7.15 を 1985-07-15 に正規化
+      date=date.replace(/[\/\.]/g,'-');
+      const mm=date.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if(name&&mm){const y=mm[1],m=mm[2].padStart(2,'0'),d=mm[3].padStart(2,'0');clean.push({name:name,dept:dept,date:y+'-'+m+'-'+d});}
+      else{errs.push(idx+1);}
+    });
+    if(clean.length===0){alert('有効な社員データが見つかりませんでした。');input.value='';return;}
+    let msg=clean.length+'名の社員を読み込みます。';
+    if(errs.length)msg+='\n（'+errs.length+'件は形式が不正のため除外されます）';
+    const mode=confirm(msg+'\n\n「OK」で今の名簿に追加、「キャンセル」で読み込みを中止します。');
+    if(!mode){input.value='';return;}
+    EMPS=EMPS.concat(clean);saveEmps();renderEmps();
+    alert(clean.length+'名を名簿に追加しました。');
+    input.value='';
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+// ── 相性ランキング ──
+// 既存の相性診断と完全に同じ計算（compat.score + bdadj.adj、上限99）
+function compatOf(dA,dB){
+  const lpA=lifePath(dA),bdA=birthDay(dA),lpB=lifePath(dB),bdB=birthDay(dB);
+  const comp=M.compat[pairKey(lpA,lpB)]||{score:78,comment:'',work:'',comm:'',leader:'',team:''};
+  const adj=M.bdadj[pairKey(bdA,bdB)]||{adj:0,comment:''};
+  const score=Math.min(99,(comp.score||78)+(adj.adj||0));
+  return {lpB,bdB,comp,adj,score};
+}
+function scoreColor(s){return s>=85?'var(--good)':(s>=80?'var(--gold-bright)':'var(--warn)');}
+
+function syncRankControls(){
+  const es=document.getElementById('rank-emp');
+  if(EMPS.length===0){es.innerHTML='<option value="">（名簿に社員がいません）</option>';}
+  else{es.innerHTML='<option value="">選んでください</option>'+EMPS.map((e,i)=>`<option value="${i}">${esc(e.name)}${e.dept?' （'+esc(e.dept)+'）':''}</option>`).join('');}
+  const ds=document.getElementById('rank-dept');
+  const depts=[...new Set(EMPS.map(e=>e.dept).filter(Boolean))];
+  ds.innerHTML='<option value="">全社</option>'+depts.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  document.getElementById('rank-hint').textContent=EMPS.length===0?'「名簿」タブから社員を登録してください。':'';
+}
+
+function readRank(){
+  const dt=document.getElementById('rank-date').value;
+  const ei=document.getElementById('rank-emp').value;
+  const deptF=document.getElementById('rank-dept').value;
+  let baseDate, baseName, baseIdx=-1;
+  if(dt){const p=parseDate(dt);if(!p){alert('生年月日を数字で入力してください（例：19850715 → 1985-07-15）');return;}baseDate=p;baseName='対象者（新人）';}
+  else if(ei!==''){baseIdx=+ei;baseDate=EMPS[baseIdx].date;baseName=EMPS[baseIdx].name;}
+  else{alert('軸にする人を、生年月日か名簿から選んでください');return;}
+  const lpBase=lifePath(baseDate),bdBase=birthDay(baseDate);
+  let rows=[];
+  EMPS.forEach((e,i)=>{
+    if(i===baseIdx)return;
+    if(deptF&&e.dept!==deptF)return;
+    rows.push(Object.assign({e:e},compatOf(baseDate,e.date)));
+  });
+  const res=document.getElementById('rank-res');
+  if(rows.length===0){
+    res.innerHTML=`<div class="card"><div class="empty">対象となる社員がいません。<br>${deptF?'部署の絞り込みを「全社」にするか、':''}「名簿」タブから社員を登録してください。</div></div>`;
+    res.classList.add('on');res.scrollIntoView({behavior:'smooth',block:'nearest'});return;
+  }
+  rows.sort((a,b)=>b.score-a.score||a.e.name.localeCompare(b.e.name,'ja'));
+  const items=rows.map((row,idx)=>{
+    const rank=idx+1;const e=row.e;const col=scoreColor(row.score);
+    const top=rank<=3?' top':'';
+    const adjNote=row.adj.comment?`<div class="adj-note">誕生日数による補正：${esc(row.adj.comment)}</div>`:'';
+    return `<div class="rank-item${top}" onclick="this.classList.toggle('open')">
+      <div class="rank-head">
+        <div class="rk">${rank}</div>
+        <div class="ri">
+          <div class="rn">${esc(e.name)}</div>
+          <div class="rd">${e.dept?esc(e.dept)+' ・ ':''}LP${row.lpB}・BD${row.bdB}</div>
+        </div>
+        <div class="rscore" style="color:${col}">${row.score}<small>％</small></div>
+        <div class="cv">▾</div>
+      </div>
+      <div class="rank-detail">
+        <div class="rcmt">${esc(row.comp.comment||'')}</div>
+        ${adjNote}
+        <div class="cmt-block"><div class="ch">仕事の相性</div><div class="ct">${esc(row.comp.work||'')}</div></div>
+        <div class="cmt-block"><div class="ch">会話の相性</div><div class="ct">${esc(row.comp.comm||'')}</div></div>
+        <div class="cmt-block"><div class="ch">指導・育成の相性</div><div class="ct">${esc(row.comp.leader||'')}</div></div>
+        <div class="cmt-block"><div class="ch">同僚としての相性</div><div class="ct">${esc(row.comp.team||'')}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+  res.innerHTML=`<div class="card">
+    <div class="rank-sum">
+      <div class="rb">${esc(baseName)}</div>
+      <div class="rmeta">LP${lpBase}・BD${bdBase}　を軸に${deptF?'　／　'+esc(deptF):'　／　全社'}（${rows.length}名）</div>
+    </div>
+    <div class="rank-guide">上ほど相性が高い順／各行をタップで詳細</div>
+    ${items}
+  </div>`;
+  res.classList.add('on');res.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── タイプ分布ダッシュボード ──
+const LPORDER=[1,2,3,4,5,6,7,8,9,11,22,33];
+const BDORDER=[1,2,3,4,5,6,7,8,9,11,22];
+const LPFAMILY={1:'リーダーシップ型',2:'サポーター型',3:'クリエイティブ型',4:'プランナー型',5:'チェンジメーカー型',6:'ハーモニー型',7:'リサーチャー型',8:'エグゼクティブ型',9:'ヒューマニスト型',11:'インスピレーター型',22:'マスタービルダー型',33:'マスターティーチャー型'};
+const BDTRAIT={1:'主体的に動く',2:'周囲と歩調を合わせる',3:'明るく発信する',4:'着実に進める',5:'変化を楽しむ',6:'周囲を気遣う',7:'じっくり考える',8:'成果を出しに行く',9:'広く受けとめる',11:'直感を大切にする',22:'大きく構想する'};
+
+function syncDistControls(){
+  const ds=document.getElementById('dist-dept');
+  const depts=[...new Set(EMPS.map(e=>e.dept).filter(Boolean))];
+  ds.innerHTML='<option value="">全社</option>'+depts.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+  renderDist();
+}
+
+function renderDist(){
+  const deptF=document.getElementById('dist-dept').value;
+  const res=document.getElementById('dist-res');
+  const fam={},bd={};let total=0;
+  EMPS.forEach(e=>{
+    if(deptF&&e.dept!==deptF)return;
+    const lp=lifePath(e.date),b=birthDay(e.date);
+    if(!fam[lp])fam[lp]={count:0,names:[]};
+    fam[lp].count++;fam[lp].names.push(e.name);
+    bd[b]=(bd[b]||0)+1;total++;
+  });
+  if(total===0){
+    res.innerHTML=`<div class="card"><div class="empty">${deptF?'この部署の社員が名簿にいません。':'名簿に社員がいません。'}<br>「名簿」タブから登録してください。</div></div>`;
+    return;
+  }
+  // 最多・希少（同数はライフパス順で先頭）
+  let most=null,least=null;
+  LPORDER.forEach(lp=>{if(!fam[lp])return;const c=fam[lp].count;
+    if(most===null||c>fam[most].count)most=lp;
+    if(least===null||c<fam[least].count)least=lp;});
+  const present=LPORDER.filter(lp=>fam[lp]);
+  const absent=LPORDER.filter(lp=>!fam[lp]);
+  const maxLp=Math.max(...present.map(lp=>fam[lp].count));
+  // LPバー（多い順）
+  const sortedLp=present.slice().sort((a,b)=>fam[b].count-fam[a].count||LPORDER.indexOf(a)-LPORDER.indexOf(b));
+  const lpBars=sortedLp.map(lp=>{
+    const c=fam[lp].count,pct=Math.round(c/total*100),w=Math.round(c/maxLp*100);
+    return `<div class="bar-row tap" onclick="this.classList.toggle('open')">
+      <div class="bar-top">
+        <div class="bar-name">${LPFAMILY[lp]}<span class="lpn">LP${lp}</span></div>
+        <div class="bar-val">${c}名 ・ ${pct}%</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%"></div></div>
+      <div class="bar-names">${fam[lp].names.map(esc).join('、')}</div>
+    </div>`;
+  }).join('');
+  // BDバー（多い順・コンパクト）
+  const presentBd=BDORDER.filter(b=>bd[b]);
+  const maxBd=Math.max(...presentBd.map(b=>bd[b]));
+  const sortedBd=presentBd.slice().sort((a,b)=>bd[b]-bd[a]||BDORDER.indexOf(a)-BDORDER.indexOf(b));
+  const bdBars=sortedBd.map(b=>{
+    const c=bd[b],w=Math.round(c/maxBd*100);
+    return `<div class="bar-row">
+      <div class="bar-top">
+        <div class="bar-name">${BDTRAIT[b]}<span class="lpn">BD${b}</span></div>
+        <div class="bar-val">${c}名</div>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${w}%"></div></div>
+    </div>`;
+  }).join('');
+  const absentNote=absent.length
+    ? `<div class="absent"><b>不在のタイプ</b>：${absent.map(lp=>LPFAMILY[lp]).join('・')}</div>`
+    : `<div class="absent">12種すべてのタイプがそろっています。</div>`;
+  res.innerHTML=`<div class="card">
+    <div class="stat-grid">
+      <div class="stat"><div class="sv">${total}<small>名</small></div><div class="sk">対象人数</div></div>
+      <div class="stat"><div class="sv">${present.length}<small>/12種</small></div><div class="sk">タイプの幅</div></div>
+    </div>
+    <div class="stat-line"><span class="lk">最も多い</span><span class="lv">${LPFAMILY[most]}</span>（${fam[most].count}名）</div>
+    <div class="stat-line"><span class="lk">最も希少</span><span class="lv">${LPFAMILY[least]}</span>（${fam[least].count}名）</div>
+  </div>
+  <div class="card">
+    <div class="lbl">ライフパス型の分布${deptF?'　／　'+esc(deptF):''}</div>
+    ${lpBars}
+    ${absentNote}
+    <div class="rank-guide">各バーをタップすると該当者を表示</div>
+  </div>
+  <div class="card">
+    <div class="lbl">誕生日数（行動の傾向）の分布</div>
+    ${bdBars}
+  </div>`;
+}
+
+// ── Excel貼り付け取り込み ──
+function _stripCell(s){s=String(s).trim();if(s.length>=2&&s[0]==='"'&&s[s.length-1]==='"')s=s.slice(1,-1).replace(/""/g,'"');return s.trim();}
+function _normDate(s){s=String(s).trim().replace(/[\/\.]/g,'-').replace(/\s.*$/,'');const m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(!m)return null;return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');}
+function _isDateCell(s){return /\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}/.test(String(s));}
+
+function parseRoster(text){
+  const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim()!=='');
+  if(lines.length===0)return{clean:[],errs:[],headerUsed:false};
+  const useTab=lines.some(l=>l.indexOf('\t')>=0);
+  const rows=lines.map(l=>(useTab?l.split('\t'):l.split(',')).map(_stripCell));
+  const nameKeys=['氏名','名前','社員名','name'],deptKeys=['部署','所属','部門','dept'],dateKeys=['生年月日','誕生日','birthday','date'];
+  const has=(cell,keys)=>{const c=String(cell).toLowerCase();return keys.some(k=>c.indexOf(k.toLowerCase())>=0);};
+  let nameIdx=-1,deptIdx=-1,dateIdx=-1,headerUsed=false,start=0;
+  // 先頭5行以内から見出し行を探す（タイトル行があっても飛ばせる）
+  let headerRow=-1;
+  for(let i=0;i<Math.min(rows.length,5);i++){
+    if(rows[i].findIndex(c=>has(c,nameKeys))>=0&&rows[i].findIndex(c=>has(c,dateKeys))>=0){headerRow=i;break;}
+  }
+  if(headerRow>=0){
+    const h=rows[headerRow];
+    nameIdx=h.findIndex(c=>has(c,nameKeys));
+    dateIdx=h.findIndex(c=>has(c,dateKeys));
+    deptIdx=h.findIndex(c=>has(c,deptKeys));
+    headerUsed=true;start=headerRow+1;
+  }else{
+    const probe=rows[0];
+    dateIdx=probe.findIndex(_isDateCell);
+    if(dateIdx<0)dateIdx=probe.length-1;
+    nameIdx=[...probe.keys()].find(i=>i!==dateIdx);if(nameIdx===undefined)nameIdx=0;
+    deptIdx=[...probe.keys()].find(i=>i!==dateIdx&&i!==nameIdx);if(deptIdx===undefined)deptIdx=-1;
+  }
+  const clean=[],errs=[];
+  for(let i=start;i<rows.length;i++){
+    const cells=rows[i];
+    const name=(cells[nameIdx]||'').trim();
+    const dept=deptIdx>=0?(cells[deptIdx]||'').trim():'';
+    const date=_normDate(cells[dateIdx]||'');
+    if(name&&date)clean.push({name:name,dept:dept,date:date});
+    else errs.push(i+1);
+  }
+  return{clean:clean,errs:errs,headerUsed:headerUsed};
+}
+
+function importPasted(){
+  const box=document.getElementById('paste-box');
+  const text=box.value||'';
+  if(!text.trim()){alert('取り込むデータを貼り付けてください。');return;}
+  const r=parseRoster(text);
+  if(r.clean.length===0){alert('有効な社員データが見つかりませんでした。\n氏名と生年月日（西暦）の列が含まれているかご確認ください。');return;}
+  let msg=r.clean.length+'名の社員を読み込みます。';
+  if(r.headerUsed)msg+='\n（見出し行から氏名・部署・生年月日の列を自動判別しました）';
+  if(r.errs.length)msg+='\n（'+r.errs.length+'行は氏名か生年月日が読み取れず除外されます）';
+  if(!confirm(msg+'\n\n「OK」で今の名簿に追加します。'))return;
+  EMPS=EMPS.concat(r.clean);saveEmps();renderEmps();
+  box.value='';
+  alert(r.clean.length+'名を名簿に追加しました。');
+}
+
+loadEmps();renderEmps();
+</script>
+</body>
+</html>
